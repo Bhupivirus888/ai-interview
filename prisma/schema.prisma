@@ -1,0 +1,87 @@
+// SQLite has no native enum/JSON columns, so enums are stored as strings
+// (validated with Zod in src/lib/schemas) and JSON as serialized text.
+// To move to Postgres: change provider to "postgresql" and update DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id
+  createdAt DateTime  @default(now())
+  resumes   Resume[]
+  sessions  Session[]
+}
+
+model Resume {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  rawText     String
+  profileJson String
+  createdAt   DateTime  @default(now())
+  sessions    Session[]
+
+  @@index([userId])
+}
+
+model Session {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId        String
+  resume          Resume     @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  role            String
+  level           String // FRESHER | JUNIOR | MID | SENIOR
+  interviewType   String // TECHNICAL | HR | MIXED
+  language        String // ENGLISH | HINDI | HINGLISH
+  durationMinutes Int
+  extraMinutes    Int        @default(0)
+  // Interview time actually consumed (excludes pauses and AI thinking time).
+  elapsedSeconds  Int        @default(0)
+  jobDescription  String?
+  status          String     @default("SETUP") // SETUP | LIVE | PAUSED | COMPLETED | ABANDONED
+  startedAt       DateTime?
+  endedAt         DateTime?
+  overallScore    Float?
+  reportJson      String?
+  createdAt       DateTime   @default(now())
+  questions       Question[]
+
+  @@index([userId, createdAt])
+}
+
+model Question {
+  id                 String   @id @default(cuid())
+  sessionId          String
+  session            Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  order              Int
+  text               String
+  spokenIntro        String?
+  category           String // INTRO | TECHNICAL | PROJECT | BEHAVIOURAL | FOLLOW_UP
+  topic              String
+  difficulty         String // easy | medium | hard
+  expectedPointsJson String
+  askedAt            DateTime @default(now())
+  answer             Answer?
+
+  @@unique([sessionId, order])
+}
+
+model Answer {
+  id              String   @id @default(cuid())
+  questionId      String   @unique
+  question        Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  transcript      String
+  durationSeconds Int
+  evaluationJson  String?
+  score           Float
+  skipped         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}

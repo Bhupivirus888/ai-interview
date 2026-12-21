@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.375rem;
+  --background: #f4f6f8;
+  --foreground: #0f1a24;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #a8690f;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebf0;
+  --secondary-foreground: #1d2c3a;
+  --muted: #eaeef2;
+  --muted-foreground: #5b6e80;
+  --accent: #e3e9ef;
+  --accent-foreground: #0f1a24;
+  --destructive: #c8443a;
+  --border: #d5dde5;
+  --input: #c4cfd9;
+  --ring: #a8690f;
+  --add: #0f7f6a;
+  --ok: #16a34a;
+  --score-low: #c8443a;
+  --score-mid: #a8690f;
+  --score-high: #0f7f6a;
+  --chart-1: #a8690f;
+  --chart-2: #0f7f6a;
+}
+
+.dark {
+  --background: #0f1a24;
+  --foreground: #d7e2ea;
+  --card: #142230;
+  --card-foreground: var(--foreground);
+  --popover: #18293a;
+  --popover-foreground: var(--foreground);
+  --primary: #f2b84b;
+  --primary-foreground: #0f1a24;
+  --secondary: #1b2d3e;
+  --secondary-foreground: #c9d6e1;
+  --muted: #172737;
+  --muted-foreground: #7f93a6;
+  --accent: #1d3144;
+  --accent-foreground: #e4ecf2;
+  --destructive: #ff7a6b;
+  --border: #22374b;
+  --input: #2a4259;
+  --ring: #f2b84b;
+  --add: #4fd1b5;
+  --ok: #4ade80;
+  --score-low: #ff7a6b;
+  --score-mid: #f2b84b;
+  --score-high: #4fd1b5;
+  --chart-1: #f2b84b;
+  --chart-2: #4fd1b5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-add: var(--add);
+  --color-ok: var(--ok);
+  --color-score-low: var(--score-low);
+  --color-score-mid: var(--score-mid);
+  --color-score-high: var(--score-high);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Blinking terminal caret for live input */
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--primary);
+  animation: caret 1s steps(1) infinite;
+}
+
+/* Speaker animation while the interviewer talks */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  animation: eq 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Plasma logo */
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes pulse-core { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+.plasma-orbit { transform-box: fill-box; transform-origin: center; animation: orbit 16s linear infinite; }
+.logo-cursor { animation: caret 1.2s steps(1) infinite; }
+.plasma-pulse { animation: pulse-core 3s ease-in-out infinite; }
+
+/* Landing background: dot grid + slow drifting glows */
+.bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 75%);
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, 40px) scale(1.15); }
+}
+.glow { position: absolute; border-radius: 9999px; filter: blur(100px); animation: drift 20s ease-in-out infinite; }
+
+/* One orchestrated reveal for the terminal preview */
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; animation: reveal 0.5s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar, .caret::after, .animate-pulse, .animate-ping, .animate-spin, .plasma-orbit, .plasma-pulse, .glow, .logo-cursor {
+    animation: none !important;
+  }
+  .reveal { opacity: 1; animation: none; }
+}
+
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: white !important; color: black !important; }
+  .dark { color-scheme: light; }
+  .print-break { break-inside: avoid; }
+  details > *:not(summary) { display: block !important; }
+}
