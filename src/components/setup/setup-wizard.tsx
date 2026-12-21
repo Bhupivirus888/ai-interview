@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Loader2, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, LogOut, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,6 +46,7 @@ export function SetupWizard() {
   const router = useRouter();
   const s = useSetup();
   const [busy, setBusy] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
 
   if (!mounted) {
     return (
@@ -68,6 +69,15 @@ export function SetupWizard() {
       s.setStep(2);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** Leaves setup: forgets the wizard and removes the uploaded resume from the server. */
+  const exit = async () => {
+    if (s.resume && !confirmExit) return setConfirmExit(true);
+    setBusy(true);
+    if (s.resume) await api(`/api/resume/${s.resume.id}`, { method: "DELETE" }).catch(() => undefined);
+    s.reset();
+    router.push("/");
   };
 
   const start = async () => {
@@ -99,9 +109,21 @@ export function SetupWizard() {
       {s.step === 2 && <MicCheckStep />}
 
       <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 border-t border-border/60 bg-background/60 py-4 backdrop-blur-md">
-        <Button variant="ghost" className="font-mono" disabled={s.step === 0 || busy} onClick={() => s.setStep((s.step - 1) as 0 | 1)}>
-          <ArrowLeft /> Back
-        </Button>
+        {s.step === 0 ? (
+          <Button
+            variant="ghost"
+            className="border border-score-low/30 bg-score-low/10 font-mono text-score-low hover:bg-score-low/20 hover:text-score-low"
+            disabled={busy}
+            onClick={() => void exit()}
+            onBlur={() => setConfirmExit(false)}
+          >
+            <LogOut className="rotate-180" /> {confirmExit ? "Exit and remove resume?" : "Exit"}
+          </Button>
+        ) : (
+          <Button variant="ghost" className="font-mono" disabled={busy} onClick={() => s.setStep((s.step - 1) as 0 | 1)}>
+            <ArrowLeft /> Back
+          </Button>
+        )}
         {s.step < 2 ? (
           <Button className="font-mono" onClick={() => void next()} disabled={busy || (s.step === 0 && !s.profile)}>
             {busy ? <Loader2 className="animate-spin" /> : null} Next <ArrowRight />

@@ -28,3 +28,18 @@ export const PATCH = route<Ctx>("resume.update", async (req, ctx) => {
   await prisma.resume.update({ where: { id }, data: { profileJson: JSON.stringify(profile) } });
   return ok({ id, fileName: resume.fileName, profile });
 });
+
+/**
+ * Called when the user exits setup. Removes unstarted (SETUP) sessions made from this
+ * resume, then the resume itself unless a real interview still uses it: deleting it
+ * would cascade to that interview (e.g. a resume reused through "practice again").
+ */
+export const DELETE = route<Ctx>("resume.discard", async (_req, ctx) => {
+  const userId = await getUserId();
+  const id = await getId(ctx);
+  await ownedResume(id, userId);
+  await prisma.session.deleteMany({ where: { resumeId: id, userId, status: "SETUP" } });
+  const inUse = await prisma.session.count({ where: { resumeId: id } });
+  if (inUse === 0) await prisma.resume.delete({ where: { id } });
+  return ok({ deleted: inUse === 0 });
+});

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Minus, RotateCcw, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, LogOut, Minus, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,7 @@ function ReviewItem({ q, number, chosen }: { q: Mcq; number: number; chosen: num
 
 export function PracticeResult() {
   const { topic, difficulty, questions, answers, startedAt, finishedAt, restart, reset } = usePractice();
+  const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const [page, setPage] = useState(0);
 
@@ -121,6 +123,17 @@ export function PracticeResult() {
             </Button>
             <Button variant="outline" className="font-mono" onClick={reset}>
               new topic
+            </Button>
+            {/* The result is already saved in recent results, so leaving loses nothing. */}
+            <Button
+              variant="ghost"
+              className="border border-score-low/30 bg-score-low/10 font-mono text-score-low hover:bg-score-low/20 hover:text-score-low"
+              onClick={() => {
+                reset();
+                router.push("/");
+              }}
+            >
+              <LogOut className="rotate-180" /> exit
             </Button>
           </div>
         </div>

@@ -61,7 +61,7 @@ export function PracticeRunner() {
           <Button variant="ghost" size="sm" className="font-mono text-muted-foreground" onClick={reset}>
             new topic
           </Button>
-          <Button size="sm" variant={allDone ? "default" : "outline"} className="font-mono" onClick={onFinish}>
+          <Button size="sm" variant="destructive" className="font-mono dark:text-background" onClick={onFinish}>
             <FlagIcon />
             {confirmFinish && unanswered > 0 ? `finish with ${unanswered} unanswered?` : "finish"}
           </Button>
