@@ -1,13 +1,13 @@
 // SQLite has no native enum/JSON columns, so enums are stored as strings
 // (validated with Zod in src/lib/schemas) and JSON as serialized text.
-// To move to Postgres: change provider to "postgresql" and update DATABASE_URL.
+// Uses Postgres (Vercel: Prisma Postgres). DATABASE_URL must be a postgres:// URL.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
