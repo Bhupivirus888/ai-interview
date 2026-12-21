@@ -20,8 +20,13 @@ export function looksValid(kind: ResumeKind, buf: Buffer): boolean {
 export async function extractText(kind: ResumeKind, buf: Buffer): Promise<string> {
   let text: string;
   if (kind === "pdf") {
+    // On serverless hosts (Vercel) PDF.js cannot find its worker file or the canvas
+    // globals it needs. pdf-parse/worker ships both: the worker inlined as data, and
+    // DOMMatrix/ImageData/Path2D from @napi-rs/canvas. It must load before pdf-parse.
+    const { CanvasFactory, getData } = await import("pdf-parse/worker");
     const { PDFParse } = await import("pdf-parse");
-    const parser = new PDFParse({ data: new Uint8Array(buf) });
+    PDFParse.setWorker(getData());
+    const parser = new PDFParse({ data: new Uint8Array(buf), CanvasFactory });
     try {
       text = (await parser.getText()).text;
     } finally {
